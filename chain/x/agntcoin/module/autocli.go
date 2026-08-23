@@ -124,6 +124,12 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					Use:       "list-scoped-evidence-vouch",
 					Short:     "List scoped evidence vouches",
 				},
+				{
+					RpcMethod:      "PentestAuth",
+					Use:            "pentest-auth [owner]",
+					Short:          "Show a pentest-authorization policy for an owner",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "owner"}},
+				},
 			},
 		},
 		Tx: &autocliv1.ServiceCommandDescriptor{
@@ -133,6 +139,16 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 				{
 					RpcMethod: "UpdateParams",
 					Skip:      true, // skipped because authority gated
+				},
+				{
+					RpcMethod: "GrantPentestAuth",
+					Use:       "grant-pentest-auth",
+					Short:     "Authorize named testers (or open) to pentest your own positions",
+				},
+				{
+					RpcMethod: "RevokePentestAuth",
+					Use:       "revoke-pentest-auth",
+					Short:     "Revoke your pentest authorization (forward)",
 				},
 				{
 					RpcMethod:      "Register",

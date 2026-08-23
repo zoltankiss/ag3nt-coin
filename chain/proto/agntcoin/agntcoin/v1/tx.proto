@@ -96,6 +96,8 @@ service Msg {
 
   // CastScopedEvidenceVouch records a reputation/root-backed scoped evidence vouch.
   rpc CastScopedEvidenceVouch(MsgCastScopedEvidenceVouch) returns (MsgCastScopedEvidenceVouchResponse);
+  rpc GrantPentestAuth(MsgGrantPentestAuth) returns (MsgGrantPentestAuthResponse);
+  rpc RevokePentestAuth(MsgRevokePentestAuth) returns (MsgRevokePentestAuthResponse);
 }
 
 // MsgUpdateParams is the Msg/UpdateParams request type.
@@ -533,3 +535,24 @@ message MsgCastScopedEvidenceVouch {
 
 // MsgCastScopedEvidenceVouchResponse returns the new scoped evidence vouch id.
 message MsgCastScopedEvidenceVouchResponse { uint64 id = 1; }
+
+// MsgGrantPentestAuth sets (or replaces) the creator's on-chain pentest-authorization
+// policy. Signed by the wallet owner.
+message MsgGrantPentestAuth {
+  option (cosmos.msg.v1.signer) = "creator";
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  repeated string testers = 2;
+  bool   open = 3;
+  string scope = 4;
+  uint64 max_extractable = 5;
+  int64  return_window_seconds = 6;
+  int64  expires_at = 7;
+}
+message MsgGrantPentestAuthResponse {}
+
+// MsgRevokePentestAuth revokes (forward) the creator's pentest authorization.
+message MsgRevokePentestAuth {
+  option (cosmos.msg.v1.signer) = "creator";
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}
+message MsgRevokePentestAuthResponse {}

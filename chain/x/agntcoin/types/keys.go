@@ -55,3 +55,7 @@ var (
 	ScopedEvidenceVouchKey      = collections.NewPrefix("scoped_evidence_vouch/value/")
 	ScopedEvidenceVouchCountKey = collections.NewPrefix("scoped_evidence_vouch/count/")
 )
+
+// PentestAuthKey stores each wallet owner's on-chain pentest-authorization policy,
+// keyed by the owner's address.
+var PentestAuthKey = collections.NewPrefix("pentest_auth/value/")

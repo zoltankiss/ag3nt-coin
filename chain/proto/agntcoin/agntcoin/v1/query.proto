@@ -12,6 +12,7 @@ import "agntcoin/agntcoin/v1/bond.proto";
 import "agntcoin/agntcoin/v1/contribution.proto";
 import "agntcoin/agntcoin/v1/gate.proto";
 import "agntcoin/agntcoin/v1/evidence.proto";
+import "agntcoin/agntcoin/v1/pentest.proto";
 import "amino/amino.proto";
 import "cosmos/base/query/v1beta1/pagination.proto";
 import "gogoproto/gogo.proto";
@@ -118,6 +119,11 @@ service Query {
   // Emission queries the current protocol emission accounting state.
   rpc Emission(QueryEmissionRequest) returns (QueryEmissionResponse) {
     option (google.api.http).get = "/zoltankiss/agntcoin/agntcoin/v1/emission";
+  }
+
+  // PentestAuth: verify a wallet is authorized for pentesting before acting.
+  rpc PentestAuth(QueryPentestAuthRequest) returns (QueryPentestAuthResponse) {
+    option (google.api.http).get = "/zoltankiss/agntcoin/agntcoin/v1/pentest-auth/{owner}";
   }
 }
 
@@ -319,4 +325,11 @@ message QueryAllScopedEvidenceVouchRequest {
 message QueryAllScopedEvidenceVouchResponse {
   repeated ScopedEvidenceVouch scoped_evidence_vouch = 1 [(gogoproto.nullable) = false];
   cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+// QueryPentestAuthRequest asks for a wallet owner's pentest-authorization policy.
+message QueryPentestAuthRequest { string owner = 1; }
+message QueryPentestAuthResponse {
+  PentestAuth pentest_auth = 1 [(gogoproto.nullable) = false];
+  bool found = 2;
 }

@@ -5,6 +5,24 @@ All notable ag3nt-coin chain capability releases are summarized here.
 ag3nt-coin versions are cut by forged protocol primitive, not by calendar. The
 full historical version log lives in [`docs/VERSIONS.md`](docs/VERSIONS.md).
 
+## [0.5.0-beta.4] - 2026-08-23
+
+### Added
+
+- **On-chain pentest authorization** (`x/agntcoin`). A wallet owner publishes a
+  signed, non-repudiable, block-timestamped grant authorizing **named** testers
+  (or an explicit **open** bounty) to attempt to compromise their **own**
+  positions, within `scope`, until `expires_at`. New `MsgGrantPentestAuth` /
+  `MsgRevokePentestAuth`, `PentestAuth` state + query, and the canonical
+  `PentestAuth.Authorizes(tester, now)` gate (unrevoked + unexpired + open-or-named;
+  never a bearer token). Because both the grant **and** the tester's on-chain
+  conduct are witnessed on-chain, it is a cryptographic safe-harbor for authorized
+  security work — a tester can prove authorization and in-scope conduct as fact,
+  and the owner is symmetrically protected against out-of-scope action. The
+  money-scope fields (`max_extractable`, `return_window_seconds`) are witnessed
+  consent terms in this version; economic enforcement (honeypot escrow + slashable
+  bond) composes on top next.
+
 ## [0.5.0-beta.3] - 2026-06-07
 
 ### Added

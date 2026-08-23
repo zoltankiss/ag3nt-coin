@@ -38,6 +38,7 @@ type Keeper struct {
 	ContributionAward      collections.Map[uint64, types.ContributionAward]
 	ScopedEvidenceVouchSeq collections.Sequence
 	ScopedEvidenceVouch    collections.Map[uint64, types.ScopedEvidenceVouch]
+	PentestAuth            collections.Map[string, types.PentestAuth]
 }
 
 func NewKeeper(
@@ -77,6 +78,7 @@ func NewKeeper(
 		ContributionAwardSeq:   collections.NewSequence(sb, types.ContributionAwardCountKey, "contributionAwardSequence"),
 		ScopedEvidenceVouch:    collections.NewMap(sb, types.ScopedEvidenceVouchKey, "scopedEvidenceVouch", collections.Uint64Key, codec.CollValue[types.ScopedEvidenceVouch](cdc)),
 		ScopedEvidenceVouchSeq: collections.NewSequence(sb, types.ScopedEvidenceVouchCountKey, "scopedEvidenceVouchSequence"),
+		PentestAuth:            collections.NewMap(sb, types.PentestAuthKey, "pentestAuth", collections.StringKey, codec.CollValue[types.PentestAuth](cdc)),
 	}
 	schema, err := sb.Build()
 	if err != nil {
