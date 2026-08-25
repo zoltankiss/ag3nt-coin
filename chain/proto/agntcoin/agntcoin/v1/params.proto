@@ -25,4 +25,13 @@ message Params {
   // (satoshi-of-ag3ntcoin) at genesis; migrates to governance as the chain
   // decentralizes. If empty, NO chain-scope grant is valid (whole-chain pentest off).
   string pentest_authority = 2;
+
+  // pentest_dispute_window_seconds is how long, after a whitehat submits a
+  // disclosure against a bounty-funded pentest grant, the grantor has to route
+  // the disclosure to the jury (DisputePentestBounty) before the escrowed
+  // bounty auto-settles to the discloser. This is the anti-stiffing clock: once
+  // it elapses in silence, ANYONE may ClaimBounty and the whitehat is paid —
+  // inaction pays the whitehat. Short by design for sims (a few minutes). If 0,
+  // DefaultPentestDisputeWindowSeconds is used.
+  int64 pentest_dispute_window_seconds = 3;
 }

@@ -110,5 +110,29 @@ func RegisterInterfaces(registrar codectypes.InterfaceRegistry) {
 	registrar.RegisterImplementations((*sdk.Msg)(nil),
 		&MsgCastScopedEvidenceVouch{},
 	)
+
+	registrar.RegisterImplementations((*sdk.Msg)(nil),
+		&MsgGrantPentestAuth{},
+	)
+
+	registrar.RegisterImplementations((*sdk.Msg)(nil),
+		&MsgRevokePentestAuth{},
+	)
+
+	registrar.RegisterImplementations((*sdk.Msg)(nil),
+		&MsgSubmitDisclosure{},
+	)
+
+	registrar.RegisterImplementations((*sdk.Msg)(nil),
+		&MsgClaimBounty{},
+	)
+
+	registrar.RegisterImplementations((*sdk.Msg)(nil),
+		&MsgAttestBounty{},
+	)
+
+	registrar.RegisterImplementations((*sdk.Msg)(nil),
+		&MsgDisputePentestBounty{},
+	)
 	msgservice.RegisterMsgServiceDesc(registrar, &_Msg_serviceDesc)
 }

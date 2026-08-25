@@ -26,5 +26,17 @@ func (p Params) Validate() error {
 		}
 		seen[a] = struct{}{}
 	}
+	if p.PentestDisputeWindowSeconds < 0 {
+		return fmt.Errorf("pentest_dispute_window_seconds must not be negative")
+	}
 	return nil
+}
+
+// PentestDisputeWindow returns the effective bounty dispute window in seconds,
+// falling back to DefaultPentestDisputeWindowSeconds when the param is unset (0).
+func (p Params) PentestDisputeWindow() int64 {
+	if p.PentestDisputeWindowSeconds > 0 {
+		return p.PentestDisputeWindowSeconds
+	}
+	return DefaultPentestDisputeWindowSeconds
 }

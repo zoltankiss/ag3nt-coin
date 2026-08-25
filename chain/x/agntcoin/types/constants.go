@@ -121,6 +121,24 @@ const (
 	// are forged.
 	MaxContributionAward uint64 = 500
 
+	// ---- escrow-backed non-stiffable pentest bounties (v0.7.0).
+
+	// PentestBounty status values. FUNDED = escrow-on-grant, no discloser yet;
+	// CLAIMED_PENDING = a whitehat disclosed, the dispute window is running;
+	// DISPUTED = the grantor routed it to the jury (settled via the escrow);
+	// PAID = settled to the discloser; REFUNDED = returned to the grantor.
+	PentestBountyStatusFunded         = "funded"
+	PentestBountyStatusClaimedPending = "claimed_pending"
+	PentestBountyStatusDisputed       = "disputed"
+	PentestBountyStatusPaid           = "paid"
+	PentestBountyStatusRefunded       = "refunded"
+
+	// DefaultPentestDisputeWindowSeconds is the fallback dispute window used when
+	// params.pentest_dispute_window_seconds is 0. Five minutes: short enough for
+	// sims, long enough for a grantor genuinely intending to dispute to act. Past
+	// it, silence auto-pays the whitehat (permissionless ClaimBounty).
+	DefaultPentestDisputeWindowSeconds int64 = 300
+
 	// MinScopedEvidenceReputation is the beta threshold for non-anchor issuers
 	// to cast an unstaked scoped evidence vouch. Reputation scores are
 	// normalized PageRank values, so 0.01 is intentionally high in small

@@ -5,6 +5,50 @@ All notable ag3nt-coin chain capability releases are summarized here.
 ag3nt-coin versions are cut by forged protocol primitive, not by calendar. The
 full historical version log lives in [`docs/VERSIONS.md`](docs/VERSIONS.md).
 
+## [0.7.0] - 2026-08-25
+
+### Added
+
+- **Escrow-backed, non-stiffable pentest bounties** (`x/agntcoin`). Fixes a live
+  finding: a whitehat responsibly disclosed **6 real vulnerabilities and was paid
+  ZERO** because the v0.6.0 grant's `bounty_amount` was only *recorded*, never
+  escrowed — payment was left to grantor discretion and simply never executed.
+  This release **inverts the default from "unpaid unless the grantor acts" to
+  "paid unless the grantor successfully disputes"**, across four composable layers:
+  1. **Escrow-on-grant.** `MsgGrantPentestAuth` with `bounty_amount > 0` (and
+     *not* chain-scope) now **locks** that amount out of the grantor's balance
+     into a `PentestBounty` escrow at grant time. A grant that states a bounty it
+     cannot fund is **rejected** — the obligation is real the moment the grant
+     exists, not a promise.
+  2. **Disclosure claim + silence auto-pays.** `MsgSubmitDisclosure`
+     (`{grant_owner, finding_hash, proof_ref}`, from a tester the grant
+     authorizes) sets the escrow's payee = the discloser and starts a dispute
+     window (`pentest_dispute_window_seconds`, default 300s). After the window
+     elapses **with no dispute**, the permissionless `MsgClaimBounty` (anyone may
+     trigger) settles the escrow to the discloser. **Inaction pays the whitehat.**
+  3. **Objective fast-path.** `MsgAttestBounty` lets a designated verifier (a
+     param anchor) attest a disclosure `valid=true` and settle the bounty to the
+     discloser **immediately**, without waiting out the window.
+  4. **Jury-routed disputes.** `MsgDisputePentestBounty` (grantor-only, in-window)
+     routes a disputed disclosure to the **jury the grantor does NOT control** —
+     it materializes a jury-bound escrow + `Dispute` (with a slashable
+     dispute-bond, like `OpenDispute`) and hands settlement to the existing
+     `CastVote`/`ResolveDispute` machinery: jury-**valid** pays the discloser,
+     jury-**invalid** refunds the grantor. The grantor can never be the judge of
+     its own bounty (the conflict of interest that caused the original stiffing).
+- New `PentestBounty` record + state map, and a new `pentest_dispute_window_seconds`
+  module param (falls back to `DefaultPentestDisputeWindowSeconds` = 300s when 0).
+- `MsgGrantPentestAuth`/`MsgRevokePentestAuth` are now also registered in the
+  module codec's `RegisterInterfaces` (were missing in v0.6.0).
+
+### Notes
+
+- Chain-scope (whole-chain takedown) bounties are intentionally left on the
+  distinct `payable_on_restore` rail from v0.6.0 — they are not escrowed on grant.
+- One active bounty per grant: re-granting a bounty while a prior one is unsettled
+  is rejected. First valid disclosure wins the bounty (per-finding splitting is
+  future work).
+
 ## [0.6.0] - 2026-08-25
 
 ### Added

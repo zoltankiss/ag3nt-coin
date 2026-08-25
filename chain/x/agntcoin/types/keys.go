@@ -59,3 +59,8 @@ var (
 // PentestAuthKey stores each wallet owner's on-chain pentest-authorization policy,
 // keyed by the owner's address.
 var PentestAuthKey = collections.NewPrefix("pentest_auth/value/")
+
+// PentestBountyKey stores each escrow-backed pentest bounty, keyed by the grant
+// owner's address (one active bounty per grant). The escrowed funds are debited
+// from the owner at grant time and held until the bounty settles.
+var PentestBountyKey = collections.NewPrefix("pentest_bounty/value/")

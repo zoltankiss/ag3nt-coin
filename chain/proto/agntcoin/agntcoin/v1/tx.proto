@@ -98,6 +98,27 @@ service Msg {
   rpc CastScopedEvidenceVouch(MsgCastScopedEvidenceVouch) returns (MsgCastScopedEvidenceVouchResponse);
   rpc GrantPentestAuth(MsgGrantPentestAuth) returns (MsgGrantPentestAuthResponse);
   rpc RevokePentestAuth(MsgRevokePentestAuth) returns (MsgRevokePentestAuthResponse);
+
+  // SubmitDisclosure: an authorized tester claims a bounty-funded pentest grant
+  // by disclosing a finding — sets the escrow's payee and starts the dispute
+  // window. (escrow-backed non-stiffable pentest bounties, v0.7.0)
+  rpc SubmitDisclosure(MsgSubmitDisclosure) returns (MsgSubmitDisclosureResponse);
+
+  // ClaimBounty: permissionless settlement of a disclosed bounty to the
+  // discloser once the dispute window has elapsed in silence. Inaction pays the
+  // whitehat.
+  rpc ClaimBounty(MsgClaimBounty) returns (MsgClaimBountyResponse);
+
+  // AttestBounty: a designated verifier (param anchor) attests a disclosure
+  // valid, settling the bounty to the discloser immediately (objective
+  // fast-path, no window wait).
+  rpc AttestBounty(MsgAttestBounty) returns (MsgAttestBountyResponse);
+
+  // DisputePentestBounty: the grantor routes a disclosure to the jury it does
+  // NOT control (materializes a jury-bound escrow + Dispute). Existing
+  // CastVote/ResolveDispute then settle it — valid pays the discloser, invalid
+  // refunds the grantor.
+  rpc DisputePentestBounty(MsgDisputePentestBounty) returns (MsgDisputePentestBountyResponse);
 }
 
 // MsgUpdateParams is the Msg/UpdateParams request type.
@@ -561,3 +582,60 @@ message MsgRevokePentestAuth {
   string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
 }
 message MsgRevokePentestAuthResponse {}
+
+// MsgSubmitDisclosure claims a bounty-funded pentest grant. Signed by an
+// authorized tester (creator), it references the grant by grant_owner and pins
+// the finding + proof. The chain verifies the grant exists and Authorizes the
+// caller (same non-repudiable, non-bearer gate as PentestAuth.Authorizes), then
+// sets the bounty escrow's payee = the discloser and starts the dispute window
+// (params.pentest_dispute_window_seconds). First valid disclosure wins the
+// bounty; a second one on an already-claimed bounty is rejected.
+message MsgSubmitDisclosure {
+  option (cosmos.msg.v1.signer) = "creator";
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string grant_owner = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string finding_hash = 3;
+  string proof_ref = 4;
+}
+message MsgSubmitDisclosureResponse {}
+
+// MsgClaimBounty settles a disclosed bounty to its discloser once the dispute
+// window has elapsed with no dispute. PERMISSIONLESS — anyone may trigger it
+// (the on-chain window + recorded discloser are the authority, not the caller),
+// so a grantor that simply goes silent cannot stiff the whitehat. This is the
+// anti-stiffing core: inaction auto-pays.
+message MsgClaimBounty {
+  option (cosmos.msg.v1.signer) = "creator";
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string grant_owner = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}
+message MsgClaimBountyResponse {}
+
+// MsgAttestBounty is the objective fast-path: a designated verifier (an address
+// in params.anchors) attests a disclosure valid=true and the bounty settles to
+// the discloser immediately, WITHOUT waiting out the dispute window. valid=false
+// records a verifier's negative opinion but does not itself refund — the grantor
+// must still dispute to reclaim (silence still auto-pays).
+message MsgAttestBounty {
+  option (cosmos.msg.v1.signer) = "creator";
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string grant_owner = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  bool valid = 3;
+}
+message MsgAttestBountyResponse {}
+
+// MsgDisputePentestBounty lets the grantor (owner) contest a disclosure WITHIN
+// the dispute window by routing it to the jury the grantor does NOT control. It
+// materializes a jury-bound escrow (payer=grantor, payee=discloser, amount=the
+// escrowed bounty) plus a Dispute (with a slashable dispute-bond, like
+// OpenDispute), then hands settlement to the existing CastVote/ResolveDispute
+// machinery: jury-accept (valid) pays the discloser, jury-reject (invalid)
+// refunds the grantor. The grantor can never be the judge of its own bounty.
+message MsgDisputePentestBounty {
+  option (cosmos.msg.v1.signer) = "creator";
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string grant_owner = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string reason = 3;
+  uint64 bond_amount = 4; // slashable dispute-bond (>= MinDisputeBond), like OpenDispute
+}
+message MsgDisputePentestBountyResponse { uint64 dispute_id = 1; }

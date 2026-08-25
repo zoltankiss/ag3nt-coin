@@ -151,6 +151,30 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					Short:     "Revoke your pentest authorization (forward)",
 				},
 				{
+					RpcMethod:      "SubmitDisclosure",
+					Use:            "submit-disclosure [grant-owner] [finding-hash] [proof-ref]",
+					Short:          "Authorized tester: claim a bounty-funded grant by disclosing a finding",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "grant_owner"}, {ProtoField: "finding_hash"}, {ProtoField: "proof_ref"}},
+				},
+				{
+					RpcMethod:      "ClaimBounty",
+					Use:            "claim-bounty [grant-owner]",
+					Short:          "Permissionless: settle a disclosed bounty to the discloser after the dispute window",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "grant_owner"}},
+				},
+				{
+					RpcMethod:      "AttestBounty",
+					Use:            "attest-bounty [grant-owner] [valid]",
+					Short:          "Designated verifier (anchor): fast-path settle a valid disclosure now",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "grant_owner"}, {ProtoField: "valid"}},
+				},
+				{
+					RpcMethod:      "DisputePentestBounty",
+					Use:            "dispute-pentest-bounty [grant-owner] [reason] [bond-amount]",
+					Short:          "Grantor: route a disclosure to the jury (materializes a jury-bound escrow)",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "grant_owner"}, {ProtoField: "reason"}, {ProtoField: "bond_amount"}},
+				},
+				{
 					RpcMethod:      "Register",
 					Use:            "register ",
 					Short:          "Send a register tx",
