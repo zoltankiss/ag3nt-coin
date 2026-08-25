@@ -5,6 +5,53 @@ All notable ag3nt-coin chain capability releases are summarized here.
 ag3nt-coin versions are cut by forged protocol primitive, not by calendar. The
 full historical version log lives in [`docs/VERSIONS.md`](docs/VERSIONS.md).
 
+## [0.7.1] - 2026-08-25
+
+### Fixed / Hardened
+
+- **21M supply cap is now an enforced on-chain invariant, and the gate mint rail
+  is provably atomic** (`x/agntcoin`). Motivated by a live whitehat finding on the
+  emission rail: *"gate 0 marked three answers `paid:true`, emission reported +150
+  mined (`TotalMined` advanced), but all three answerers' on-chain balances were
+  0"* — i.e. the emission counter appeared to diverge from the real balance
+  credits, which would make the "hard money" property unprovable for a long-lived
+  sim.
+
+  Investigation showed the reported zero balances were a **query artifact**, not a
+  committed accounting split: AGNT balances live in this module's own
+  `EmissionState`/`Account` ledger, **not in x/bank**, so a bank-balance query (or
+  a post-teardown query) reads 0 even though the module ledger was credited. A
+  committed state showing `TotalMined +150` with the credits missing is
+  unreachable through the mint rail — `mintProtocolReward` advances the counter
+  and credits the recipient inside the same tx, which the SDK commits or discards
+  together. `TestGateMintCreditsMatchTotalMinedNoDivergence` proves it directly: a
+  settled gate credits each coherent answerer by exactly the drip **and** advances
+  `TotalMined` by the same total, with the counter reconciling against the sum of
+  real balances.
+
+  Hardening shipped regardless, so the cap is un-inflatable by construction:
+  1. **Atomic mint.** `mintProtocolReward` now credits the recipient **before**
+     advancing `TotalMined`/`EpochMined`, making the no-divergence invariant
+     explicit: the counter is never advanced for a drip whose credit did not land,
+     and a landed credit is always followed by a matching counter bump (or the
+     whole tx errors and rolls back). The supply/epoch-budget checks still precede
+     any mutation, so a mint that would exceed the cap is rejected having credited
+     nothing and advanced nothing.
+  2. **Block invariant.** A new supply-cap invariant (`EmissionCapInvariant` /
+     `AssertEmissionCap`) asserts `TotalMined <= MaxSupply` every block via the
+     module `EndBlock`, and is registered through `RegisterInvariants` for
+     crisis-module compatibility. A violation **halts block production** rather
+     than persisting an inflated state — halt-over-inflate is the correct failure
+     mode for hard money. A full `Σ(balances) == TotalMined` reconciliation is
+     intractable (balances also move via transfers/escrow/premine); the strongest
+     tractable guarantee is atomic-mint (counter cannot drift from real mints) +
+     the `<= MaxSupply` block backstop.
+  3. **Tests** (`x/agntcoin/keeper/emission_cap_test.go`): gate credits match
+     `TotalMined` with no divergence; a mint past `MaxSupply` is rejected and
+     credits nothing; `remaining == 0` stops emission; the invariant returns
+     not-broken on a healthy chain and broken when `TotalMined` is forced over the
+     cap.
+
 ## [0.7.0] - 2026-08-25
 
 ### Added

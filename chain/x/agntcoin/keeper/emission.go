@@ -121,13 +121,23 @@ func (k Keeper) mintProtocolReward(ctx context.Context, recipient string, recipi
 		return errorsmod.Wrapf(sdkerrors.ErrInvalidRequest, "mint exceeds remaining epoch reward (%d)", types.RemainingEpoch(e))
 	}
 
+	// Atomic mint (v0.7.1): credit the recipient FIRST, then advance the
+	// emission counter. Within a tx the SDK branches state and discards it on
+	// any returned error, so both mutations commit together or not at all —
+	// but ordering credit-before-count makes the invariant explicit: TotalMined
+	// is never advanced for a drip whose balance credit did not land, and a
+	// landed credit is always followed by a matching counter bump (or the whole
+	// tx errors out). This is the by-construction fix for the whitehat
+	// gate-payout finding (three answers marked paid, TotalMined +150, all three
+	// balances 0): committed state can no longer show a counter advance without
+	// the matching credit.
+	if err := k.creditAccount(ctx, recipient, recipientBytes, amount); err != nil {
+		return err
+	}
 	e.TotalMined += amount
 	e.EpochMined += amount
 	if err := k.EmissionState.Set(ctx, e); err != nil {
 		return errorsmod.Wrap(sdkerrors.ErrIO, err.Error())
-	}
-	if err := k.creditAccount(ctx, recipient, recipientBytes, amount); err != nil {
-		return err
 	}
 
 	sdk.UnwrapSDKContext(ctx).EventManager().EmitEvent(

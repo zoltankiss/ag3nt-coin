@@ -26,6 +26,8 @@ var (
 	_ appmodule.AppModule       = (*AppModule)(nil)
 	_ appmodule.HasBeginBlocker = (*AppModule)(nil)
 	_ appmodule.HasEndBlocker   = (*AppModule)(nil)
+
+	_ module.HasInvariants = (*AppModule)(nil)
 )
 
 // AppModule implements the AppModule interface that defines the inter-dependent methods that modules need to implement
@@ -137,7 +139,18 @@ func (am AppModule) BeginBlock(_ context.Context) error {
 }
 
 // EndBlock contains the logic that is automatically triggered at the end of each block.
-// The end block implementation is optional.
-func (am AppModule) EndBlock(_ context.Context) error {
-	return nil
+//
+// It asserts the 21M supply-cap invariant (v0.7.1): if TotalMined has somehow
+// exceeded MaxSupply, EndBlock returns an error, which halts block production
+// rather than letting the chain persist an over-cap (inflated) state. This makes
+// the hard cap un-inflatable independently of whether the crisis module is wired.
+func (am AppModule) EndBlock(ctx context.Context) error {
+	return am.keeper.AssertEmissionCap(ctx)
+}
+
+// RegisterInvariants registers the supply-cap invariant with the crisis module
+// (when one is wired), so a violation is also caught by crisis's invariant
+// sweep. The same check runs unconditionally in EndBlock.
+func (am AppModule) RegisterInvariants(ir sdk.InvariantRegistry) {
+	ir.RegisterRoute(types.ModuleName, "total-mined-under-cap", keeper.EmissionCapInvariant(am.keeper))
 }
