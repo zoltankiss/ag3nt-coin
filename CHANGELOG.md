@@ -5,6 +5,39 @@ All notable ag3nt-coin chain capability releases are summarized here.
 ag3nt-coin versions are cut by forged protocol primitive, not by calendar. The
 full historical version log lives in [`docs/VERSIONS.md`](docs/VERSIONS.md).
 
+## [0.6.0] - 2026-08-25
+
+### Added
+
+- **Chain-scope pentest consent + takedown bounty** (`x/agntcoin`). The pentest
+  primitive now generalizes UP TO THE WHOLE CHAIN: a grant with `chain_scope=true`
+  authorizes attacking the chain **itself** (consensus/liveness), *up to and
+  including full takedown*. It is a signed, on-chain, non-repudiable consent —
+  and, crucially, it is valid **only when signed by the new `pentest_authority`
+  param** (satoshi-of-ag3ntcoin at genesis; governance later). "Feel free to take
+  down the entire chain, here's the bounty" is thus a *special case* of the same
+  primitive, not a bespoke mechanism.
+- **Bounty + payable-on-restore terms** on the grant: `bounty_amount`,
+  `bounty_denom`, `payable_on_restore`, `restore_snapshot_ref`. When
+  `payable_on_restore` is set, the bounty is only claimable once the chain is
+  restored — so a rational attacker stays **long the chain** (their reward exists
+  only on a live chain), turning the most dangerous attacker into a co-maintainer
+  of liveness. Denominating the bounty in ag3nt is the alignment mechanism.
+- **`Keeper.ChainTakedownAuthorized(tester)`** — reports whether the chain is
+  currently under a valid chain-scope grant authorizing `tester`, returning the
+  grant (with its bounty/restore terms) as on-chain evidence.
+- New `pentest_authority` param (default empty = chain-scope pentest **disabled**;
+  opt-in by seeding the authority address at genesis).
+
+### Notes
+
+- Safety-violation takedowns (fork/equivocation/state-forgery) are cryptographically
+  provable; pure liveness-halt proofs are bounded by distributed-systems impossibility
+  (define the challenge around provable takedowns, or accept a thin governance layer).
+- The restore/payout rail (canonical reset-genesis honoring a proven bounty) and
+  economic enforcement of the bounty compose on top; this release forges the
+  **consent + authority-gated grant** layer.
+
 ## [0.5.0-beta.4] - 2026-08-23
 
 ### Added

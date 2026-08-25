@@ -141,6 +141,14 @@ const MSG = {
     typeUrl: "/agntcoin.agntcoin.v1.MsgFaucet",
     value: new Uint8Array(strField(1, creator)),
   }),
+  grantPentestAuth: (creator: string, testers: string[], scope: string, expiresAt: number | bigint, open: boolean = false, maxExtractable: number | bigint = 0, returnWindowSeconds: number | bigint = 0) => ({
+    typeUrl: "/agntcoin.agntcoin.v1.MsgGrantPentestAuth",
+    value: new Uint8Array([...strField(1, creator), ...testers.flatMap((t) => strField(2, t)), ...boolField(3, open), ...strField(4, scope), ...u64Field(5, maxExtractable), ...u64Field(6, returnWindowSeconds), ...u64Field(7, expiresAt)]),
+  }),
+  revokePentestAuth: (creator: string) => ({
+    typeUrl: "/agntcoin.agntcoin.v1.MsgRevokePentestAuth",
+    value: new Uint8Array(strField(1, creator)),
+  }),
   transfer: (creator: string, to: string, amount: number | bigint) => ({
     typeUrl: "/agntcoin.agntcoin.v1.MsgTransfer",
     value: new Uint8Array([...strField(1, creator), ...strField(2, to), ...u64Field(3, amount)]),
@@ -246,6 +254,21 @@ export async function getReputation(address: string): Promise<string> {
   if (!r.ok) return "0";
   const j: any = await r.json();
   return String(j.score ?? j.Score ?? "0");
+}
+
+export async function getPentestAuth(owner: string): Promise<{ found: boolean; auth: any }> {
+  const r = await fetch(`${Q}/pentest-auth/${owner}`);
+  if (!r.ok) return { found: false, auth: null };
+  const j: any = await r.json();
+  return { found: !!j.found, auth: j.pentest_auth ?? j.pentestAuth ?? null };
+}
+
+export async function grantPentestAuth(key: Key, testers: string[], scope: string, expiresAt: number | bigint, open: boolean = false, maxExtractable: number | bigint = 0, returnWindowSeconds: number | bigint = 0): Promise<any> {
+  return signAndBroadcast(key, MSG.grantPentestAuth(key.address, testers, scope, expiresAt, open, maxExtractable, returnWindowSeconds));
+}
+
+export async function revokePentestAuth(key: Key): Promise<any> {
+  return signAndBroadcast(key, MSG.revokePentestAuth(key.address));
 }
 
 export async function getParams(): Promise<any> {

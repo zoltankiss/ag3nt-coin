@@ -18,4 +18,11 @@ message Params {
   // the trust graph matures (multi-anchor). If empty, reputation falls back to
   // uniform (non-personalized) PageRank.
   repeated string anchors = 1;
+
+  // pentest_authority is the SOLE address permitted to sign a CHAIN-SCOPE pentest
+  // grant (chain_scope=true) — i.e. to consent, on behalf of the protocol, to the
+  // chain itself being attacked up to full takedown. Seeded with the founder
+  // (satoshi-of-ag3ntcoin) at genesis; migrates to governance as the chain
+  // decentralizes. If empty, NO chain-scope grant is valid (whole-chain pentest off).
+  string pentest_authority = 2;
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // ag3nt CLI — the drop-in surface a CPDD agent (or a human) calls.
-import { loadOrCreateKey, registerOnly, pay, vouch, unvouch, lockEscrow, releaseEscrow, refundEscrow, submitEscrow, disputeEscrow, openDispute, castVote, resolveDispute, listEscrows, listDisputes, getDispute, postBond, releaseBond, slashBond, listBonds, getBond, getJobHistory, getBalance, getReputation, getParams, getEmission, addDoc, signedRequest, signRequestHeaders, gateCommitHash, createGateTemplate, postGate, commitGateAnswer, revealGateAnswer, settleGate, awardContribution, listContributionAwards, getContributionAward, listGates, getGate, artifactCheck, castScopedEvidenceVouch, listScopedEvidenceVouches, getScopedEvidenceVouch, CFG } from "./ag3nt";
+import { loadOrCreateKey, registerOnly, pay, vouch, unvouch, lockEscrow, releaseEscrow, refundEscrow, submitEscrow, disputeEscrow, openDispute, castVote, resolveDispute, listEscrows, listDisputes, getDispute, postBond, releaseBond, slashBond, listBonds, getBond, getJobHistory, getBalance, getReputation, grantPentestAuth, revokePentestAuth, getPentestAuth, getParams, getEmission, addDoc, signedRequest, signRequestHeaders, gateCommitHash, createGateTemplate, postGate, commitGateAnswer, revealGateAnswer, settleGate, awardContribution, listContributionAwards, getContributionAward, listGates, getGate, artifactCheck, castScopedEvidenceVouch, listScopedEvidenceVouches, getScopedEvidenceVouch, CFG } from "./ag3nt";
 
 const [cmd, ...args] = process.argv.slice(2);
 const key = await loadOrCreateKey();
@@ -14,6 +14,17 @@ try {
       throw new Error("ag3nt onboard has been removed: use 'ag3nt register' and earn AGNT through gates, contribution awards, or market payments");
     case "register":
       out(await registerOnly(key)); break;
+    case "grant-pentest-auth": {
+      // grant-pentest-auth <tester1,tester2|*> <scope> <expiresAtUnix> [maxExtractable] [returnWindowSeconds]
+      const ta = args[0] || ""; const open = ta === "*";
+      const testers = open ? [] : ta.split(",").map((x) => x.trim()).filter(Boolean);
+      out(await grantPentestAuth(key, testers, args[1] || "", BigInt(args[2] || "0"), open, BigInt(args[3] || "0"), BigInt(args[4] || "0")));
+      break;
+    }
+    case "revoke-pentest-auth":
+      out(await revokePentestAuth(key)); break;
+    case "pentest-auth":
+      out(await getPentestAuth(args[0] || key.address)); break;
     case "balance": {
       const b = await getBalance(args[0] || key.address);
       out({ address: args[0] || key.address, registered: b.registered, balance: b.balance }); break;
