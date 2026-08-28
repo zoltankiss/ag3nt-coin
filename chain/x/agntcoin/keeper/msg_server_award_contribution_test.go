@@ -191,3 +191,28 @@ func TestAwardContributionRejectsBadHashAndCap(t *testing.T) {
 
 	require.Equal(t, uint64(0), balanceOf(t, f, author))
 }
+
+func TestAwardContributionRejectsMalformedCommitSha(t *testing.T) {
+	f := initFixture(t)
+	ms := keeper.NewMsgServerImpl(f.keeper)
+	anchor := sample.AccAddress()
+	author := sample.AccAddress()
+	setJurors(t, f, anchor)
+	seedAccount(t, f, anchor, 0)
+	seedAccount(t, f, author, 0)
+
+	for _, commitSha := range []string{
+		"not-a-git-commit",
+		"0123456789abcdef0123456789abcdef0123456",
+		"0123456789abcdef0123456789abcdef0123456z",
+	} {
+		msg := contributionAwardMsg(anchor, author, 100)
+		msg.CommitSha = commitSha
+		msg.ArtifactSha256 = hexHash("artifact-" + commitSha)
+
+		_, err := ms.AwardContribution(f.ctx, msg)
+		require.ErrorContains(t, err, "commit_sha must be a hex git commit sha")
+	}
+
+	require.Equal(t, uint64(0), balanceOf(t, f, author))
+}

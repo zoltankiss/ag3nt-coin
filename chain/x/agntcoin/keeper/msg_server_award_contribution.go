@@ -57,8 +57,8 @@ func (k msgServer) AwardContribution(ctx context.Context, msg *types.MsgAwardCon
 	if strings.TrimSpace(msg.RepoUrl) == "" {
 		return nil, errorsmod.Wrap(sdkerrors.ErrInvalidRequest, "repo_url is required")
 	}
-	if strings.TrimSpace(msg.CommitSha) == "" {
-		return nil, errorsmod.Wrap(sdkerrors.ErrInvalidRequest, "commit_sha is required")
+	if !isHexGitSHA(strings.TrimSpace(msg.CommitSha)) {
+		return nil, errorsmod.Wrap(sdkerrors.ErrInvalidRequest, "commit_sha must be a hex git commit sha")
 	}
 	if strings.TrimSpace(msg.ArtifactUri) == "" {
 		return nil, errorsmod.Wrap(sdkerrors.ErrInvalidRequest, "artifact_uri is required")
