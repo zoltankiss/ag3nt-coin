@@ -43,7 +43,11 @@ func (k msgServer) ReleaseBond(ctx context.Context, msg *types.MsgReleaseBond) (
 	if err != nil {
 		return nil, errorsmod.Wrap(sdkerrors.ErrIO, err.Error())
 	}
-	poster.Balance += bond.Amount
+	nextBalance, err := checkedAddBalance(poster.Balance, bond.Amount)
+	if err != nil {
+		return nil, err
+	}
+	poster.Balance = nextBalance
 	if err := k.Account.Set(ctx, bond.Poster, poster); err != nil {
 		return nil, errorsmod.Wrap(sdkerrors.ErrIO, err.Error())
 	}

@@ -60,7 +60,11 @@ func (k msgServer) Castvouch(ctx context.Context, msg *types.MsgCastvouch) (*typ
 	// On re-vouch, return the previously-locked stake first so we never
 	// double-charge the voucher. The net delta is (newStake - oldStake).
 	if found {
-		from.Balance += oldStake
+		nextBalance, err := checkedAddBalance(from.Balance, oldStake)
+		if err != nil {
+			return nil, err
+		}
+		from.Balance = nextBalance
 	}
 
 	// The voucher must be able to cover the new stake (after any refund of the

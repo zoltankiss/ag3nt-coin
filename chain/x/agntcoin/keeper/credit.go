@@ -16,7 +16,7 @@ import (
 // types.MinNewAccountCredit. Call this before mutating any state so a rejected
 // payout does not leave the payer debited.
 func (k Keeper) checkNewAccountCredit(ctx context.Context, addrStr string, amount uint64) error {
-	_, err := k.Account.Get(ctx, addrStr)
+	acct, err := k.Account.Get(ctx, addrStr)
 	if err != nil {
 		if !errors.Is(err, collections.ErrNotFound) {
 			return errorsmod.Wrap(sdkerrors.ErrIO, err.Error())
@@ -27,8 +27,19 @@ func (k Keeper) checkNewAccountCredit(ctx context.Context, addrStr string, amoun
 				"credit to new account must be at least %d", types.MinNewAccountCredit,
 			)
 		}
+		return nil
+	}
+	if _, err := checkedAddBalance(acct.Balance, amount); err != nil {
+		return err
 	}
 	return nil
+}
+
+func checkedAddBalance(balance, amount uint64) (uint64, error) {
+	if amount > ^uint64(0)-balance {
+		return 0, errorsmod.Wrap(sdkerrors.ErrInvalidRequest, "balance overflow")
+	}
+	return balance + amount, nil
 }
 
 // creditAccount credits `amount` to the agntcoin balance of `addrStr`,
@@ -76,7 +87,11 @@ func (k Keeper) creditAccount(ctx context.Context, addrStr string, addrBytes []b
 		k.authKeeper.SetAccount(ctx, acc)
 	}
 
-	to.Balance += amount
+	nextBalance, err := checkedAddBalance(to.Balance, amount)
+	if err != nil {
+		return err
+	}
+	to.Balance = nextBalance
 	if err := k.Account.Set(ctx, addrStr, to); err != nil {
 		return errorsmod.Wrap(sdkerrors.ErrIO, err.Error())
 	}

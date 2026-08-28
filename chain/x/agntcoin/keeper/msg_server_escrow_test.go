@@ -2,6 +2,7 @@ package keeper_test
 
 import (
 	"context"
+	"math"
 	"testing"
 	"time"
 
@@ -279,4 +280,20 @@ func TestTransferDustToExistingAccountAllowed(t *testing.T) {
 	})
 	require.NoError(t, err)
 	require.Equal(t, uint64(1), balanceOf(t, f, addrPayee))
+}
+
+func TestTransferRejectsRecipientBalanceOverflow(t *testing.T) {
+	f := initFixture(t)
+	ms := keeper.NewMsgServerImpl(f.keeper)
+	seedAccount(t, f, addrPayer, 1000)
+	seedAccount(t, f, addrPayee, math.MaxUint64)
+
+	_, err := ms.Transfer(f.ctx, &types.MsgTransfer{
+		Creator: addrPayer,
+		ToAddr:  addrPayee,
+		Amount:  1,
+	})
+	require.Error(t, err)
+	require.Equal(t, uint64(1000), balanceOf(t, f, addrPayer), "sender must not be debited when recipient credit cannot land")
+	require.Equal(t, uint64(math.MaxUint64), balanceOf(t, f, addrPayee))
 }

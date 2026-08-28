@@ -158,7 +158,11 @@ func (k msgServer) ResolveDispute(ctx context.Context, msg *types.MsgResolveDisp
 		if err != nil {
 			return nil, errorsmod.Wrap(sdkerrors.ErrIO, err.Error())
 		}
-		acct.Balance += bond.Amount
+		nextBalance, err := checkedAddBalance(acct.Balance, bond.Amount)
+		if err != nil {
+			return nil, err
+		}
+		acct.Balance = nextBalance
 		if err := k.Account.Set(ctx, recipient, acct); err != nil {
 			return nil, errorsmod.Wrap(sdkerrors.ErrIO, err.Error())
 		}
@@ -206,7 +210,11 @@ func (k msgServer) ResolveDispute(ctx context.Context, msg *types.MsgResolveDisp
 		if err != nil {
 			return nil, errorsmod.Wrap(sdkerrors.ErrIO, err.Error())
 		}
-		acct.Balance += bond.Amount
+		nextBalance, err := checkedAddBalance(acct.Balance, bond.Amount)
+		if err != nil {
+			return nil, err
+		}
+		acct.Balance = nextBalance
 		if err := k.Account.Set(ctx, recipient, acct); err != nil {
 			return nil, errorsmod.Wrap(sdkerrors.ErrIO, err.Error())
 		}
@@ -254,7 +262,11 @@ func (k msgServer) ResolveDispute(ctx context.Context, msg *types.MsgResolveDisp
 		if err != nil {
 			return nil, errorsmod.Wrap(sdkerrors.ErrIO, err.Error())
 		}
-		acct.Balance += bond.Amount
+		nextBalance, err := checkedAddBalance(acct.Balance, bond.Amount)
+		if err != nil {
+			return nil, err
+		}
+		acct.Balance = nextBalance
 		if err := k.Account.Set(ctx, recipient, acct); err != nil {
 			return nil, errorsmod.Wrap(sdkerrors.ErrIO, err.Error())
 		}

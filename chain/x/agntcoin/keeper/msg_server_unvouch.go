@@ -46,7 +46,11 @@ func (k msgServer) Unvouch(ctx context.Context, msg *types.MsgUnvouch) (*types.M
 	if err != nil {
 		return nil, errorsmod.Wrap(sdkerrors.ErrIO, err.Error())
 	}
-	from.Balance += stake
+	nextBalance, err := checkedAddBalance(from.Balance, stake)
+	if err != nil {
+		return nil, err
+	}
+	from.Balance = nextBalance
 	if err := k.Account.Set(ctx, msg.Creator, from); err != nil {
 		return nil, errorsmod.Wrap(sdkerrors.ErrIO, err.Error())
 	}
