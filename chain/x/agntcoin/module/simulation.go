@@ -30,7 +30,7 @@ func (am AppModule) RegisterStoreDecoder(_ simtypes.StoreDecoderRegistry) {}
 func (am AppModule) WeightedOperations(simState module.SimulationState) []simtypes.WeightedOperation {
 	operations := make([]simtypes.WeightedOperation, 0)
 	const (
-		opWeightMsgRegister          = "op_weight_msg_agntcoin"
+		opWeightMsgRegister          = "op_weight_msg_agntcoin_register"
 		defaultWeightMsgRegister int = 100
 	)
 
@@ -45,7 +45,7 @@ func (am AppModule) WeightedOperations(simState module.SimulationState) []simtyp
 		agntcoinsimulation.SimulateMsgRegister(am.authKeeper, am.bankKeeper, am.keeper, simState.TxConfig),
 	))
 	const (
-		opWeightMsgFaucet          = "op_weight_msg_agntcoin"
+		opWeightMsgFaucet          = "op_weight_msg_agntcoin_faucet"
 		defaultWeightMsgFaucet int = 100
 	)
 
@@ -60,7 +60,7 @@ func (am AppModule) WeightedOperations(simState module.SimulationState) []simtyp
 		agntcoinsimulation.SimulateMsgFaucet(am.authKeeper, am.bankKeeper, am.keeper, simState.TxConfig),
 	))
 	const (
-		opWeightMsgTransfer          = "op_weight_msg_agntcoin"
+		opWeightMsgTransfer          = "op_weight_msg_agntcoin_transfer"
 		defaultWeightMsgTransfer int = 100
 	)
 
@@ -75,7 +75,7 @@ func (am AppModule) WeightedOperations(simState module.SimulationState) []simtyp
 		agntcoinsimulation.SimulateMsgTransfer(am.authKeeper, am.bankKeeper, am.keeper, simState.TxConfig),
 	))
 	const (
-		opWeightMsgCastvouch          = "op_weight_msg_agntcoin"
+		opWeightMsgCastvouch          = "op_weight_msg_agntcoin_castvouch"
 		defaultWeightMsgCastvouch int = 100
 	)
 
