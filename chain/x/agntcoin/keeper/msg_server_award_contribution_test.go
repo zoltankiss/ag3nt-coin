@@ -98,19 +98,20 @@ func TestAwardContributionRequiresFounderAuthoredForAnchorRecipient(t *testing.T
 	require.Equal(t, uint64(0), balanceOf(t, f, anchor))
 }
 
-func TestAwardContributionFounderAuthoredRequiresReviewEvidenceUri(t *testing.T) {
+func TestAwardContributionRequiresReviewEvidenceUri(t *testing.T) {
 	f := initFixture(t)
 	ms := keeper.NewMsgServerImpl(f.keeper)
 	anchor := sample.AccAddress()
+	author := sample.AccAddress()
 	setJurors(t, f, anchor)
 	seedAccount(t, f, anchor, 0)
+	seedAccount(t, f, author, 0)
 
-	msg := contributionAwardMsg(anchor, anchor, 100)
-	msg.FounderAuthored = true
+	msg := contributionAwardMsg(anchor, author, 100)
 	msg.ReviewEvidenceUri = ""
 	_, err := ms.AwardContribution(f.ctx, msg)
-	require.ErrorContains(t, err, "founder-authored awards require review_evidence_uri")
-	require.Equal(t, uint64(0), balanceOf(t, f, anchor))
+	require.ErrorContains(t, err, "review_evidence_uri is required")
+	require.Equal(t, uint64(0), balanceOf(t, f, author))
 }
 
 func TestAwardContributionAllowsReviewedFounderAuthoredWork(t *testing.T) {

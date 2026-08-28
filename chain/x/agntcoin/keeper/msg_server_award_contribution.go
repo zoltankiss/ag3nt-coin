@@ -51,8 +51,8 @@ func (k msgServer) AwardContribution(ctx context.Context, msg *types.MsgAwardCon
 	if msg.Recipient == msg.Creator && !msg.FounderAuthored {
 		return nil, errorsmod.Wrap(sdkerrors.ErrInvalidRequest, "anchor self-awards require founder_authored=true")
 	}
-	if msg.FounderAuthored && strings.TrimSpace(msg.ReviewEvidenceUri) == "" {
-		return nil, errorsmod.Wrap(sdkerrors.ErrInvalidRequest, "founder-authored awards require review_evidence_uri")
+	if strings.TrimSpace(msg.ReviewEvidenceUri) == "" {
+		return nil, errorsmod.Wrap(sdkerrors.ErrInvalidRequest, "review_evidence_uri is required")
 	}
 	if strings.TrimSpace(msg.RepoUrl) == "" {
 		return nil, errorsmod.Wrap(sdkerrors.ErrInvalidRequest, "repo_url is required")
