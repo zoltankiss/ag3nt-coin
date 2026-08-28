@@ -3,6 +3,7 @@ package keeper
 import (
 	"context"
 	"errors"
+	"math"
 
 	"cosmossdk.io/collections"
 	errorsmod "cosmossdk.io/errors"
@@ -16,7 +17,7 @@ import (
 // types.MinNewAccountCredit. Call this before mutating any state so a rejected
 // payout does not leave the payer debited.
 func (k Keeper) checkNewAccountCredit(ctx context.Context, addrStr string, amount uint64) error {
-	_, err := k.Account.Get(ctx, addrStr)
+	acct, err := k.Account.Get(ctx, addrStr)
 	if err != nil {
 		if !errors.Is(err, collections.ErrNotFound) {
 			return errorsmod.Wrap(sdkerrors.ErrIO, err.Error())
@@ -27,6 +28,10 @@ func (k Keeper) checkNewAccountCredit(ctx context.Context, addrStr string, amoun
 				"credit to new account must be at least %d", types.MinNewAccountCredit,
 			)
 		}
+		return nil
+	}
+	if math.MaxUint64-acct.Balance < amount {
+		return errorsmod.Wrap(sdkerrors.ErrInvalidRequest, "account balance overflow")
 	}
 	return nil
 }
@@ -76,6 +81,9 @@ func (k Keeper) creditAccount(ctx context.Context, addrStr string, addrBytes []b
 		k.authKeeper.SetAccount(ctx, acc)
 	}
 
+	if math.MaxUint64-to.Balance < amount {
+		return errorsmod.Wrap(sdkerrors.ErrInvalidRequest, "account balance overflow")
+	}
 	to.Balance += amount
 	if err := k.Account.Set(ctx, addrStr, to); err != nil {
 		return errorsmod.Wrap(sdkerrors.ErrIO, err.Error())
