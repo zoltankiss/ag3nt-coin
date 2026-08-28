@@ -7,6 +7,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/client"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	simtypes "github.com/cosmos/cosmos-sdk/types/simulation"
+	simutil "github.com/cosmos/cosmos-sdk/x/simulation"
 
 	"github.com/zoltankiss/agntcoin/x/agntcoin/keeper"
 	"github.com/zoltankiss/agntcoin/x/agntcoin/types"
@@ -25,8 +26,16 @@ func SimulateMsgRegister(
 			Creator: simAccount.Address.String(),
 		}
 
-		// TODO: Handle the Register simulation
-
-		return simtypes.NoOpMsg(types.ModuleName, sdk.MsgTypeURL(msg), "Register simulation not implemented"), nil, nil
+		txCtx := simutil.OperationInput{
+			R:             r,
+			App:           app,
+			TxGen:         txGen,
+			Msg:           msg,
+			Context:       ctx,
+			SimAccount:    simAccount,
+			AccountKeeper: ak,
+			ModuleName:    types.ModuleName,
+		}
+		return simutil.GenAndDeliverTx(txCtx, nil)
 	}
 }
